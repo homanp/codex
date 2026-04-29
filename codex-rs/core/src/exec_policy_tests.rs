@@ -721,6 +721,9 @@ async fn evaluates_heredoc_script_against_prefix_rules() {
         "python3 <<'PY'\nprint('hello')\nPY".to_string(),
     ];
 
+    // Heredoc commands always require approval even when the extracted
+    // prefix matches an allow rule, because the policy engine only sees
+    // the prefix and not the heredoc body.
     assert_exec_approval_requirement_for_command(
         ExecApprovalRequirementScenario {
             policy_src: Some(r#"prefix_rule(pattern=["python3"], decision="allow")"#.to_string()),
@@ -731,8 +734,8 @@ async fn evaluates_heredoc_script_against_prefix_rules() {
             sandbox_permissions: SandboxPermissions::UseDefault,
             prefix_rule: None,
         },
-        ExecApprovalRequirement::Skip {
-            bypass_sandbox: true,
+        ExecApprovalRequirement::NeedsApproval {
+            reason: None,
             proposed_execpolicy_amendment: None,
         },
     )
