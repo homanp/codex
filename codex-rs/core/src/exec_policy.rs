@@ -306,9 +306,17 @@ impl ExecPolicyManager {
                     },
                 }
             }
+            Decision::Allow if used_complex_parsing => {
+                // The policy matched only the extracted prefix of a heredoc
+                // command. The heredoc body was not visible to the policy
+                // engine, so require approval even though the prefix matched
+                // an allow rule.
+                ExecApprovalRequirement::NeedsApproval {
+                    reason: derive_prompt_reason(command, &evaluation),
+                    proposed_execpolicy_amendment: None,
+                }
+            }
             Decision::Allow => ExecApprovalRequirement::Skip {
-                // Bypass sandbox only when every parsed command segment is
-                // explicitly allowed by execpolicy.
                 bypass_sandbox: commands.iter().all(|command| {
                     exec_policy
                         .matches_for_command_with_options(
