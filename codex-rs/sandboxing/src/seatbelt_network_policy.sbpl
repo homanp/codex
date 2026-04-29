@@ -30,6 +30,8 @@
   (sysctl-name-regex #"^net.routetable")
 )
 
+; Scoped to a Codex-specific subdirectory to avoid granting write access to
+; other applications' caches under the user's cache root.
 (allow file-write*
   (subpath (param "DARWIN_USER_CACHE_DIR"))
 )
