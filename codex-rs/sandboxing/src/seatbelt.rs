@@ -763,7 +763,12 @@ fn confstr_path(name: libc::c_int) -> Option<PathBuf> {
 
 fn macos_dir_params() -> Vec<(String, PathBuf)> {
     if let Some(p) = confstr_path(libc::_CS_DARWIN_USER_CACHE_DIR) {
-        return vec![("DARWIN_USER_CACHE_DIR".to_string(), p)];
+        let codex_cache = p.join("com.openai.codex");
+        if let Err(e) = std::fs::create_dir_all(&codex_cache) {
+            tracing::warn!("failed to create Codex cache dir {}: {e}", codex_cache.display());
+            return vec![("DARWIN_USER_CACHE_DIR".to_string(), p)];
+        }
+        return vec![("DARWIN_USER_CACHE_DIR".to_string(), codex_cache)];
     }
     vec![]
 }
